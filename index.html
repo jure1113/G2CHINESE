@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學習扶助・二年級國語模擬試卷互動練習網</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入圓潤可愛的繁體中文字體 Noto Sans TC 與 Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 自訂童趣視覺樣式與動畫 */
+    :root {
+      --bg-cream: #FFFDF5;
+      --ink-main: #2B2D42;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-main);
+      background-image:
+        radial-gradient(circle at 10% 15%, rgba(255, 214, 102, 0.25) 0%, transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(144, 224, 239, 0.28) 0%, transparent 30%),
+        radial-gradient(circle at 80% 85%, rgba(255, 175, 204, 0.24) 0%, transparent 32%),
+        radial-gradient(circle at 18% 82%, rgba(181, 228, 140, 0.25) 0%, transparent 28%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 可愛立體按鈕質感 */
+    .btn-3d {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.2s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-primary-3d {
+      box-shadow: 0 5px 0 #D97706;
+    }
+    .btn-primary-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #D97706;
+    }
+    .btn-primary-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #D97706;
+    }
+
+    .btn-success-3d {
+      box-shadow: 0 5px 0 #059669;
+    }
+    .btn-success-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #059669;
+    }
+    .btn-success-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #059669;
+    }
+
+    /* 題目滑入翻頁動畫 */
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(26px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85); }
+      70% { transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
+    }
+
+    .animate-question {
+      animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    /* 選項卡片選中狀態 */
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* 自訂捲軸美化（閱讀短文區） */
+    .reading-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .reading-scroll::-webkit-scrollbar-track {
+      background: #FEF3C7;
+      border-radius: 9999px;
+    }
+    .reading-scroll::-webkit-scrollbar-thumb {
+      background: #F59E0B;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- 頂部導覽列（固定顯示小夥伴、目前試卷資訊與音效開關） -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- 品牌與回首頁按鈕 -->
+      <button
+        id="brandHomeBtn"
+        type="button"
+        onclick="goHome()"
+        class="flex items-center gap-2.5 text-left group focus:outline-none rounded-2xl p-1"
+        title="回到試卷選擇首頁"
+      >
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-pink-400 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+          🦊
+        </div>
+        <div>
+          <div class="text-base sm:text-lg font-black tracking-wide text-slate-800 leading-tight">
+            二年級國語小勇士
+          </div>
+          <div id="headerSubtitle" class="text-xs sm:text-sm font-bold text-amber-600">
+            學習扶助模擬試卷挑戰
+          </div>
+        </div>
+      </button>
+
+      <!-- 右側狀態與音效開關 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="headerExamBadge" class="hidden md:flex items-center gap-1.5 bg-sky-100 text-sky-800 border border-sky-300 px-3 py-1.5 rounded-full text-sm font-bold">
+          <span>📘</span>
+          <span id="headerExamTitleText">尚未選卷</span>
+        </div>
+
+        <button
+          id="soundToggleBtn"
+          type="button"
+          onclick="toggleSound()"
+          class="btn-3d flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 px-3 sm:px-3.5 py-2 rounded-full text-sm font-bold cursor-pointer"
+          aria-label="切換音效開關"
+        >
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">音效開</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main id="appContainer" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28">
+    <!-- 動態渲染：首頁 / 單題作答頁 / 作答檢查清單頁 / 成績與錯題解析頁 -->
+  </main>
+
+  <!-- 輕量非阻斷式提示訊息條（取代 alert） -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl border-2 border-amber-300 flex items-center gap-2.5 text-sm sm:text-base font-bold">
+      <span id="toastIcon">💡</span>
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. Web Audio API 童趣音效合成器（免外部音檔）
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.14) {
+        if (!enabled) return;
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) {
+            playTone(587.33, 0.12, 'triangle', 0, 0.12);
+            playTone(880, 0.16, 'triangle', 0.09, 0.12);
+          }
+          return enabled;
+        },
+        click: () => {
+          playTone(523.25, 0.09, 'sine', 0, 0.12);
+        },
+        selectOption: () => {
+          playTone(659.25, 0.09, 'triangle', 0, 0.13);
+          playTone(783.99, 0.11, 'triangle', 0.06, 0.12);
+        },
+        nextPage: () => {
+          playTone(587.33, 0.08, 'sine', 0, 0.1);
+          playTone(783.99, 0.12, 'sine', 0.07, 0.11);
+        },
+        submitFanfare: (score) => {
+          if (score >= 80) {
+            // 歡樂大勝利旋律
+            playTone(523.25, 0.14, 'triangle', 0, 0.15);
+            playTone(659.25, 0.14, 'triangle', 0.12, 0.15);
+            playTone(783.99, 0.14, 'triangle', 0.24, 0.15);
+            playTone(1046.5, 0.35, 'triangle', 0.36, 0.17);
+          } else {
+            // 溫暖鼓勵旋律
+            playTone(440, 0.16, 'sine', 0, 0.13);
+            playTone(523.25, 0.16, 'sine', 0.15, 0.13);
+            playTone(659.25, 0.28, 'sine', 0.30, 0.14);
+          }
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const state = SoundFX.toggle();
+      document.getElementById('soundIcon').textContent = state ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state ? '音效開' : '音效關';
+      showToast(state ? '童趣音效已開啟！' : '音效已靜音', state ? '🔊' : '🔇');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '💡') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    /* =========================================================================
+       2. 四份完整模擬試卷資料（第2卷～第5卷，共80題）
+          嚴格依據試卷內容與【答案與解析（教師用）】建立，並加上學生迷思解析
+       ========================================================================= */
+    const READING_PASSAGES = {
+      vol2: {
+        A: {
+          title: '短文A（配第17、18題）',
+          text: '我家有好多動物朋友。小貓的眼睛圓圓的，耳朵尖尖的，最愛撒嬌。小狗看到我回家，會搖著尾巴跑過來，我把牠緊緊抱住。雞舍裡，母雞下了蛋，小雞用嘴啄破蛋殼。水池邊，鴨子帶著小鴨游泳。這些小生命是大自然奇妙的寶貝，我要好好保護牠們。'
+        },
+        B: {
+          title: '短文B（配第19、20題）',
+          text: '草地上，小白兔豎起長耳朵，在窩邊跳來跳去。奶奶微笑著說，要用心照顧，動物就會把你當親人。你猜牠們最喜歡吃什麼？是香香的紅蘿蔔，還是綠綠的青菜？'
+        }
+      },
+      vol3: {
+        A: {
+          title: '短文A（配第17、18題）',
+          text: '秋天來了，早晚變冷了，樹葉換上金黃色的衣裳。假日，爸爸帶我去海邊玩沙，一排排浪花打上來。我們在沙灘上撿石頭，走進樹林，地上鋪滿落葉。晚上，月亮爬上天空，夜空好安靜。原來世界這麼大，等我長大，要去更多地方旅行。'
+        },
+        B: {
+          title: '短文B（配第19、20題）',
+          text: '今天下雨，不能出去玩，我拿出色筆畫畫。我畫了一隻小鴨子，黃黃的羽毛。再畫一片竹林，竹子長得又高又直。忽然窗外閃電大作，把我嚇了一跳。雨點打在玻璃上，慢慢消失，變成一條條小河。雨停後，我和弟弟去院子挖水坑玩。'
+        }
+      },
+      vol4: {
+        A: {
+          title: '短文A（配第17、18題）',
+          text: '今天早上，爺爺煮了稀飯，姑娘煎了荷包蛋。我拿起飯碗，大口吃飯，嘴巴塞得滿滿的。爺爺笑著搖頭，叫我慢慢吃。出門時，天空明朗。路上，我看見木棉花開了，還有蝴蝶停在花上。放學回家的路上，我走得很安全，因為我遵守交通規則。'
+        },
+        B: {
+          title: '短文B（配第19、20題）',
+          text: '自然課時，老師帶我們去探索校園。我們拿著紙袋，把撿到的葉子裝進去。草叢裡，一隻小蟲躲在葉子下面，伸出頭來探一探，逗得大家哈哈笑。哥哥說，樹的根會喝水，真是奇怪。忽然，天空出現美麗的彩虹，有人趕快拿出色筆，把藍天白雲畫下來。今天真是大豐收。'
+        }
+      },
+      vol5: {
+        A: {
+          title: '短文A（配第17、18題）',
+          text: '下課時，我和好朋友玩老鷹抓小雞，大家聚在一起，又叫又跳。輪到我當老鷹，我緊張地追，腳步越跑越快。忽然，有人跌倒了，我們驚訝地停下來，原來只是鞋帶鬆了。休息時，我們竟然發現遠方有幾隻小鳥。經過這一天，我明白了友情的可貴。'
+        },
+        B: {
+          title: '短文B（配第19、20題）',
+          text: '今天是班級同樂會，老師要我們把桌子移到四處，空出中間當舞台。節目開始，主持人先伸出手來，介紹第一個表演。有人表演砍柴舞，逗得大家哈哈笑。接著是說故事比賽，小文說大臣和臣子的故事，如果是你，會怎麼做呢？遊戲時間，老師把彩球藏在沙堆裡，雖然很難找，但是因為有好朋友幫忙，最後還是找到了。'
+        }
+      }
+    };
+
+    const EXAMS_DATA = [
+      {
+        id: 'vol2',
+        volNumber: '第二卷',
+        title: '動物好朋友',
+        emoji: '🐶',
+        themeColor: 'from-amber-400 to-orange-400',
+        badgeBg: 'bg-amber-100 text-amber-800 border-amber-300',
+        cardBorder: 'border-amber-200 hover:border-amber-400',
+        description: '和小貓、小狗、小白兔與小雞一起認識生字、詞語、句子與可愛的動物短文！',
+        totalQuestions: 20,
+        pointsPerQuestion: 5,
+        totalScore: 100,
+        suggestedTime: '建議作答時間：40分鐘',
+        questions: [
+          {
+            no: 1, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「小貓」的「貓」，正確的注音是哪一個？',
+            options: ['(1) ㄇㄠˋ', '(2) ㄇㄠˇ', '(3) ㄇㄠ', '(4) ㄇㄧㄠ'],
+            answer: 3,
+            explanation: '貓讀一聲，ㄇㄠ。',
+            misconception: '容易把「貓」誤念成四聲（ㄇㄠˋ）或三聲（ㄇㄠˇ），或是受「喵（ㄇㄧㄠ）」的叫聲影響而多加了介音「ㄧ」。記住「貓」是一聲，直接念「ㄇㄠ」。'
+          },
+          {
+            no: 2, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '小狗搖著「尾○」跑過來，哪一個字才正確？',
+            options: ['(1) 尾吧', '(2) 尾巴', '(3) 尾爸', '(4) 尾疤'],
+            answer: 2,
+            explanation: '尾巴：身體後面的一條。',
+            misconception: '常把「尾巴」的「巴」誤寫成「吧」（語氣詞，如「好吧」）、爸爸的「爸」，或傷疤的「疤」。「尾巴」就是「巴」，不要多加部首或換成其他同音字。'
+          },
+          {
+            no: 3, category: '注音與國字', points: 5, passageKey: null,
+            prompt: 'ㄓㄨㄛˊ木鳥：正確的國字是哪一個？',
+            options: ['(1) 啄', '(2) 捉', '(3) 桌', '(4) 琢'],
+            answer: 1,
+            explanation: '啄木鳥用嘴啄蟲，口字旁。',
+            misconception: '容易把「啄」和「捉」（手部，抓捉）或「琢」（玉部，雕刻）混淆。啄木鳥是用嘴巴去敲打、啄食蟲子，所以是「口」字旁的「啄」。'
+          },
+          {
+            no: 4, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '草地上跳來跳去的是「小白○」，正確的寫法是哪一個？',
+            options: ['(1) 免子', '(2) 兔孑', '(3) 小白免', '(4) 小白兔'],
+            answer: 4,
+            explanation: '兔子多一點，免少一點；兔子有長耳朵。',
+            misconception: '最常漏掉「兔」字裡面的一點，寫成「免」（免除、免費）或把「兔」寫成「孑」。記得「兔」比「免」多一點，就像小兔子翹起可愛的小尾巴／耳朵一樣。'
+          },
+          {
+            no: 5, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '你「○ㄘㄞ」牠們最喜歡吃什麼？括號裡適合填哪個國字？',
+            options: ['(1) 猜', '(2) 清', '(3) 情', '(4) 晴'],
+            answer: 1,
+            explanation: '猜謎：動腦筋想答案。',
+            misconception: '看到注音「ㄘㄞ」時，可能只注意到韻母或聲調，誤選發音不同的「清、情、晴」。動腦筋猜一猜答案的「猜」，注音才是「ㄘㄞ」。'
+          },
+          {
+            no: 6, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '忽然打雷，把我「驚○」了一跳，正確的寫法是哪一個？',
+            options: ['(1) 驚喝', '(2) 驚渴', '(3) 驚嚇', '(4) 驚赫'],
+            answer: 3,
+            explanation: '驚嚇：嚇一跳；喝水是喝。',
+            misconception: '容易把「嚇」跟音近字「喝」（喝水）或「赫」搞混。「驚嚇」是指受到驚動、害怕而嚇一跳，右邊是「赫」，左邊是「口」字旁。'
+          },
+          {
+            no: 7, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「保護」的意思，和哪一個詞最接近？',
+            options: ['(1) 破壞', '(2) 愛護', '(3) 丟掉', '(4) 忘記'],
+            answer: 2,
+            explanation: '保護≈愛護，都是好好照顧。',
+            misconception: '有時看題目太快，會把「相似詞」看成「相反詞」而選了「破壞」，或是隨意選「丟掉」。「保護」和「愛護」意思相近，都是用心照顧、不讓它受傷。'
+          },
+          {
+            no: 8, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「緊張」的反義詞是哪一個？',
+            options: ['(1) 害怕', '(2) 擔心', '(3) 輕鬆', '(4) 著急'],
+            answer: 3,
+            explanation: '緊張的反義是輕鬆。',
+            misconception: '「害怕、擔心、著急」都和緊張時的心情很像，屬於相近的情緒感受，不是反義詞。心裡不緊繃、很自在的感覺才是「輕鬆」。'
+          },
+          {
+            no: 9, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '母雞下了一（○）蛋，適合填哪個量詞？',
+            options: ['(1) 一條蛋', '(2) 一隻蛋', '(3) 一個蛋', '(4) 一顆蛋'],
+            answer: 4,
+            explanation: '一顆蛋、一粒米都可，但二年級常用一顆蛋。',
+            misconception: '看到動物常直覺用「隻」，但「蛋」不是活的動物，不能說「一隻蛋」；「一條」多用於長條形物體。圓圓小小的蛋在二年級國語最常用「一顆蛋」。'
+          },
+          {
+            no: 10, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '我把小狗「○○」抱住，表示抱得很用力。適合填哪一個詞？',
+            options: ['(1) 輕輕', '(2) 緊緊', '(3) 慢慢', '(4) 悄悄'],
+            answer: 2,
+            explanation: '緊緊抱住表示抱得很用力。',
+            misconception: '容易只憑「抱住」的感覺選「輕輕」或「慢慢」，卻忽略題目已經提示「表示抱得很用力」。「緊緊」才表示抓得牢、抱得很用力。'
+          },
+          {
+            no: 11, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「奇妙」用在哪一個句子最恰當？',
+            options: ['(1) 小鳥是奇妙的寶貝', '(2) 小鳥每天吃飯', '(3) 小鳥會走路', '(4) 小鳥有羽毛'],
+            answer: 1,
+            explanation: '奇妙指很特別、很有趣。',
+            misconception: '「小鳥每天吃飯、會走路、有羽毛」都是平常的事實，沒有表現出「奇妙（特別、有趣、令人驚奇）」的感覺；只有(1)搭配出「奇妙」的讚嘆感。'
+          },
+          {
+            no: 12, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '自然課看小蟲，哪一句話說得最通順？',
+            options: ['(1) 因為觀察，所以發現', '(2) 如果觀察，就發現', '(3) 仔細觀察，就會有發現', '(4) 不但觀察，而且發現'],
+            answer: 3,
+            explanation: '先觀察，再說出發現，語意通順。',
+            misconception: '「因為…所以…」需要因果關係，「如果…就…」表示假設條件，「不但…而且…」表示遞進。觀察小蟲時，必須「仔細觀察」，自然「就會有發現」，語意最自然順暢。'
+          },
+          {
+            no: 13, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '看到小狗很可愛，想大聲讚美，哪一句標點正確？',
+            options: ['(1) 小狗好可愛！', '(2) 小狗好可愛？', '(3) 小狗好可愛，', '(4) 小狗好可愛'],
+            answer: 1,
+            explanation: '開心大叫用驚嘆號。',
+            misconception: '容易誤用問號「？」（問號是用在提問時）或逗號「，」（句末還沒結束就停頓），或漏掉標點。想要「大聲讚美、開心叫出來」，句末要用驚嘆號「！」。'
+          },
+          {
+            no: 14, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '把「母雞／下／了一顆／蛋」排成通順的句子，是哪一個？',
+            options: ['(1) 蛋母雞下了一顆', '(2) 母雞下了一顆蛋', '(3) 下了一顆蛋母雞', '(4) 一顆蛋母雞下了'],
+            answer: 2,
+            explanation: '順序：母雞／下／了一顆／蛋。',
+            misconception: '中文基本句型通常是「誰（主語）＋做什麼事（動作＋受詞）」。把動作或賓語放到最前面會讓句子顛倒不通順，正確順序是「母雞下了一顆蛋」。'
+          },
+          {
+            no: 15, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '「小兔子最喜歡吃什麼？」回答哪一句最合理？',
+            options: ['(1) 我今年七歲', '(2) 我喜歡跑步', '(3) 牠們喜歡吃紅蘿蔔', '(4) 今天天氣很好'],
+            answer: 3,
+            explanation: '問喜歡吃什麼，回答食物最合理。',
+            misconception: '沒有聽清楚問句是在問「吃什麼」，看到「喜歡」就選(2)，或是答非所問選年齡、天氣。題目問「喜歡吃什麼」，回答食物「牠們喜歡吃紅蘿蔔」才切題。'
+          },
+          {
+            no: 16, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子說法不合理？',
+            options: ['(1) 小雞用嘴飛上天。', '(2) 小雞用嘴啄破蛋殼。', '(3) 小鴨帶著小鴨游泳。', '(4) 小貓的眼睛圓圓的。'],
+            answer: 1,
+            explanation: '「小雞用嘴飛」不合理，雞用翅膀飛、用嘴啄。',
+            misconception: '注意題目問的是「不合理」（找錯誤的那一句），不是找正確的句子！小雞是用翅膀拍動飛翔、用嘴啄東西，不會「用嘴飛上天」。'
+          },
+          {
+            no: 17, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】小貓長什麼樣子？',
+            options: ['(1) 眼睛圓圓的', '(2) 尾巴短短的', '(3) 聲音大大的', '(4) 跑得快快的'],
+            answer: 1,
+            explanation: '短文說小貓眼睛圓圓、耳朵尖尖、最愛撒嬌。',
+            misconception: '容易憑空想像或把小狗、其他動物的特徵套在小貓身上。短文明確寫出「小貓的眼睛圓圓的，耳朵尖尖的」，因此(1)是正確答案。'
+          },
+          {
+            no: 18, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】「我」覺得應該怎麼對待小動物？',
+            options: ['(1) 把牠們趕走', '(2) 好好保護牠們', '(3) 不給牠們吃飯', '(4) 把牠們關起來'],
+            answer: 2,
+            explanation: '最後一句說要好好保護牠們。',
+            misconception: '選項(1)(3)(4)都是對小動物不好的行為，與短文愛護動物的態度相反。短文最後一句清楚寫著「我要好好保護牠們」，所以選(2)。'
+          },
+          {
+            no: 19, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】小白兔在哪裡做什麼？',
+            options: ['(1) 在水裡游泳', '(2) 在天上飛', '(3) 在窩邊跳來跳去', '(4) 在樹上睡覺'],
+            answer: 3,
+            explanation: '短文說小白兔在窩邊跳來跳去。',
+            misconception: '容易看錯地點或動作，把小白兔當成魚或鳥。短文第一句就說「草地上，小白兔豎起長耳朵，在窩邊跳來跳去」，答案是(3)。'
+          },
+          {
+            no: 20, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】奶奶說，要怎樣動物才會把你當親人？',
+            options: ['(1) 用心照顧', '(2) 大聲罵牠', '(3) 不理牠', '(4) 把牠的食物吃掉'],
+            answer: 1,
+            explanation: '用心照顧，動物就把你當親人。',
+            misconception: '如果大聲罵牠、不理牠或搶走食物，動物會害怕或疏遠。短文中奶奶說的是「要用心照顧，動物就會把你當親人」，故選(1)。'
+          }
+        ]
+      },
+      {
+        id: 'vol3',
+        volNumber: '第三卷',
+        title: '自然與季節',
+        emoji: '🍂',
+        themeColor: 'from-emerald-400 to-teal-500',
+        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        cardBorder: 'border-emerald-200 hover:border-emerald-400',
+        description: '跟著四季變化與大自然散步，練習注音辨識、詞語搭配、標點符號與短文理解！',
+        totalQuestions: 20,
+        pointsPerQuestion: 5,
+        totalScore: 100,
+        suggestedTime: '建議作答時間：40分鐘',
+        questions: [
+          {
+            no: 1, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「變冷了」的「冷」，正確的注音是哪一個？',
+            options: ['(1) ㄌㄥ', '(2) ㄌㄥˇ', '(3) ㄌㄥˋ', '(4) ㄋㄥˇ'],
+            answer: 2,
+            explanation: '冷讀三聲，ㄌㄥˇ。',
+            misconception: '容易把聲調念錯成一聲或四聲，或把聲母「ㄌ」誤念成「ㄋ」（鼻音混淆）。「冷」的正確注音是三聲「ㄌㄥˇ」。'
+          },
+          {
+            no: 2, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '一排排「ㄌㄤˋ」花打上來，正確的國字是哪一個？',
+            options: ['(1) 浪', '(2) 娘', '(3) 良', '(4) 朗'],
+            answer: 1,
+            explanation: '浪花：海浪的水花，三點水。',
+            misconception: '「浪、娘、良、朗」都有「良」的部件，但只有「浪」有「氵」（三點水），和水、海浪有關。不要被其他同音或形似字混淆。'
+          },
+          {
+            no: 3, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '冬天的「○ㄒㄩㄝˇ」還沒來，適合填哪個國字？',
+            options: ['(1) 雷', '(2) 霜', '(3) 雪', '(4) 雹'],
+            answer: 3,
+            explanation: '雪是雨字頭，下雪。',
+            misconception: '「雷、霜、雪、雹」都是雨字頭、和天氣有關的字，但只有「雪」的讀音是「ㄒㄩㄝˇ」。作答時要結合注音「ㄒㄩㄝˇ」與冬天會「下雪」來判斷。'
+          },
+          {
+            no: 4, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '一片「○ㄨ」雲飄過來，天色變暗了。正確的字是哪一個？',
+            options: ['(1) 烏', '(2) 鳥', '(3) 馬', '(4) 焉'],
+            answer: 1,
+            explanation: '烏雲：黑色的雲，不要寫成鳥。',
+            misconception: '最常把「烏雲」的「烏」寫成「鳥」（少了一點）。「烏」有黑色的意思，天色變暗是因為飄來黑黑的「烏雲」，不是「鳥雲」。'
+          },
+          {
+            no: 5, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「西邊開來一輛公車」的「西」，正確的寫法是哪一個？',
+            options: ['(1) 西', '(2) 希', '(3) 茜', '(4) 晒'],
+            answer: 1,
+            explanation: '西邊的西，直直的筆畫，不要寫成希。',
+            misconception: '容易把「西」跟「希」（希望）搞混，或加上「日」變成「晒」。表示東西南北方向的「西」就是(1)「西」。'
+          },
+          {
+            no: 6, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '我們在「○ㄕㄚ灘」上撿石頭，正確的字是哪一個？',
+            options: ['(1) 沙', '(2) 砂', '(3) 紗', '(4) 鯊'],
+            answer: 1,
+            explanation: '沙灘：沙子的海灘，三點水加少。',
+            misconception: '「沙、砂、紗、鯊」都念「ㄕㄚ」，但海邊細細的沙子、海灘常用「沙」（三點水＋少）。「砂」多指礦石或砂紙，「紗」與布絲有關，「鯊」是鯊魚。'
+          },
+          {
+            no: 7, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「美麗」的意思，和哪一個詞最接近？',
+            options: ['(1) 漂亮', '(2) 醜陋', '(3) 難看', '(4) 可怕'],
+            answer: 1,
+            explanation: '美麗≈漂亮。',
+            misconception: '「醜陋、難看」是「美麗」的反義詞，不是意思相近的詞。表示好看、悅目的相似詞是「漂亮」。'
+          },
+          {
+            no: 8, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「溫暖」的反義詞是哪一個？',
+            options: ['(1) 熱鬧', '(2) 寒冷', '(3) 涼快', '(4) 悶熱'],
+            answer: 2,
+            explanation: '溫暖的反義是寒冷。',
+            misconception: '「涼快」只是微涼舒服，「熱鬧」與溫度無關，「悶熱」則是熱得不舒服。與「溫暖」溫度相反、讓人感到冷的詞是「寒冷」。'
+          },
+          {
+            no: 9, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '地上一（○）落葉，適合填哪個量詞？',
+            options: ['(1) 一隻落葉', '(2) 一顆落葉', '(3) 一片落葉', '(4) 一條落葉'],
+            answer: 3,
+            explanation: '一片落葉、一片雲。',
+            misconception: '落葉薄薄平平的，不像小珠子用「一顆」，也不像繩子或魚用「一條」，更不是動物用「一隻」。平面薄形的葉子、雲朵適合用「一片」。'
+          },
+          {
+            no: 10, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '夜空好「○○」，只聽到蟲叫。適合填哪一個詞？',
+            options: ['(1) 熱鬧', '(2) 吵雜', '(3) 大聲', '(4) 安靜'],
+            answer: 4,
+            explanation: '安靜指沒有聲音。',
+            misconception: '「熱鬧、吵雜、大聲」都代表聲音很多或很大，和夜晚只有微弱蟲鳴的氛圍相反。四周很安靜、沒有喧嘩聲，要用「安靜」。'
+          },
+          {
+            no: 11, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「淡」用在哪一個詞語最恰當？',
+            options: ['(1) 淡淡的雲', '(2) 濃濃的雲', '(3) 重重的雲', '(4) 厚厚的雲'],
+            answer: 1,
+            explanation: '淡淡指顏色很淺：淡淡的雲。',
+            misconception: '「濃濃、重重、厚厚」分別對應顏色深、重量感或厚度感，都不是「淡」的意思。「淡」指顏色或味道淺，所以是「淡淡的雲」。'
+          },
+          {
+            no: 12, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '今天下雨不能出去玩，適合用哪一句話說？',
+            options: ['(1) 雖然下雨，但是出去玩', '(2) 因為下雨，所以不能出去玩', '(3) 如果下雨，就出去玩', '(4) 不但下雨，而且出去玩'],
+            answer: 2,
+            explanation: '因為…所以…表示原因。',
+            misconception: '「下雨」是導致「不能出去玩」的原因，屬於因果關係，要用「因為……所以……」。誤用「雖然……但是……」或「如果……就……」會讓語意不合邏輯。'
+          },
+          {
+            no: 13, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子的標點符號用得正確？',
+            options: ['(1) 地圖上有東南西北。', '(2) 地圖上有東南西北？', '(3) 地圖上有東、南、西、北。', '(4) 地圖上有東西南北！'],
+            answer: 3,
+            explanation: '列舉東西用頓號。',
+            misconception: '當句子裡連續列出多個並列項目（東、南、西、北）時，中間要用頓號「、」隔開，且這是一句平穩說明的敘述句，句末用句號「。」。'
+          },
+          {
+            no: 14, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子最通順？',
+            options: ['(1) 秋天來了，樹葉換上金黃色的衣裳。', '(2) 來了秋天，樹葉衣裳換上金黃色的。', '(3) 樹葉秋天來了，換上金黃色的衣裳。', '(4) 金黃色的衣裳樹葉換上，秋天來了。'],
+            answer: 1,
+            explanation: '順序：秋天／來了／樹葉／換上／金黃色的衣裳。',
+            misconception: '其他選項把時間、主語或修飾語的順序打亂了，讀起來卡卡的。(1)先點出「秋天來了」，再寫「樹葉換上金黃色的衣裳」，最流暢自然。'
+          },
+          {
+            no: 15, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '「地圖上有哪些方向？」回答哪一句最合理？',
+            options: ['(1) 我喜歡吃蘋果', '(2) 東、南、西、北', '(3) 今天是星期六', '(4) 月亮好圓'],
+            answer: 2,
+            explanation: '問方向，回答東南西北最合理。',
+            misconception: '題目問的是「方向」，不是問喜歡吃什麼、今天星期幾或月亮的樣子。回答「東、南、西、北」才直接回應問題。'
+          },
+          {
+            no: 16, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子不合理？',
+            options: ['(1) 太陽晚上出來玩。', '(2) 星星在夜空眨眼睛。', '(3) 月亮爬上天空。', '(4) 小鳥在天上飛。'],
+            answer: 1,
+            explanation: '太陽晚上不出來，其他三句是合理的想像或事實。',
+            misconception: '別把「星星在夜空眨眼睛」當成錯誤！那是擬人修辭的合理描寫。真正不符合生活常識的是(1)，太陽通常在白天出現，晚上不會出來玩。'
+          },
+          {
+            no: 17, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】秋天的樹葉是什麼顏色？',
+            options: ['(1) 綠色', '(2) 紅色', '(3) 白色', '(4) 金黃色'],
+            answer: 4,
+            explanation: '短文說樹葉換上金黃色衣裳。',
+            misconception: '可能憑生活經驗想到其他顏色，卻忽略短文第一句就寫出「秋天來了，早晚變冷了，樹葉換上金黃色的衣裳」。閱讀測驗要以短文內容為準。'
+          },
+          {
+            no: 18, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】秋天假日，「我」和爸爸做了什麼？',
+            options: ['(1) 堆雪人', '(2) 在沙灘上撿石頭', '(3) 包紅包', '(4) 吃湯圓'],
+            answer: 2,
+            explanation: '撿石頭、在沙灘玩、看落葉都是秋天假日活動。',
+            misconception: '「堆雪人、包紅包、吃湯圓」都不是短文裡提到的秋天假日活動。短文寫到「假日，爸爸帶我去海邊玩沙……我們在沙灘上撿石頭」，所以選(2)。'
+          },
+          {
+            no: 19, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】外面發生什麼事讓「我」嚇一跳？',
+            options: ['(1) 窗外閃電大作', '(2) 太陽照在窗戶上', '(3) 小鳥在窗邊唱歌', '(4) 有人在門外敲門'],
+            answer: 1,
+            explanation: '短文說：忽然窗外閃電大作，把我嚇了一跳。',
+            misconception: '容易粗心看漏關鍵句，或把畫畫內容（小鴨子、竹林）當成嚇一跳的原因。短文明確寫「忽然窗外閃電大作，把我嚇了一跳」，答案是(1)。'
+          },
+          {
+            no: 20, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】雨停後，「我」和弟弟去做什麼？',
+            options: ['(1) 繼續睡覺', '(2) 看電視', '(3) 去院子挖水坑玩', '(4) 去學校上課'],
+            answer: 3,
+            explanation: '雨停後去院子挖水坑玩。',
+            misconception: '容易把「下雨不能出去玩時畫畫」跟「雨停後做的事」混淆。短文最後一句清楚說明「雨停後，我和弟弟去院子挖水坑玩」，故選(3)。'
+          }
+        ]
+      },
+      {
+        id: 'vol4',
+        volNumber: '第四卷',
+        title: '我的家',
+        emoji: '🏡',
+        themeColor: 'from-rose-400 to-pink-500',
+        badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
+        cardBorder: 'border-rose-200 hover:border-rose-400',
+        description: '回到溫暖的家與校園生活，挑戰聲調辨析、形近字、量詞運用、句子重組與閱讀理解！',
+        totalQuestions: 20,
+        pointsPerQuestion: 5,
+        totalScore: 100,
+        suggestedTime: '建議作答時間：40分鐘',
+        questions: [
+          {
+            no: 1, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「姑娘」的「娘」，正確的注音是哪一個？',
+            options: ['(1) ㄋㄧㄤˊ', '(2) ㄋㄧㄤˇ', '(3) ㄋㄧㄤˋ', '(4) ㄌㄧㄤˊ'],
+            answer: 1,
+            explanation: '娘讀二聲，ㄋㄧㄤˊ，姑娘、姑姑。',
+            misconception: '容易把「娘」念成三聲（ㄋㄧㄤˇ）或四聲（ㄋㄧㄤˋ），或是將聲母「ㄋ」誤讀成「ㄌ」。「姑娘」的「娘」是二聲「ㄋㄧㄤˊ」。'
+          },
+          {
+            no: 2, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '我拿起「飯○」大口吃飯，正確的字是哪一個？',
+            options: ['(1) 飯琬', '(2) 飯宛', '(3) 飯碗', '(4) 飯婉'],
+            answer: 3,
+            explanation: '飯碗：裝飯的碗，石字旁。',
+            misconception: '「碗、琬、宛、婉」都含有「宛」的部件，但裝飯的容器「碗」是「石」字旁（原本多用石、陶製作）。不要寫成「琬、宛、婉」。'
+          },
+          {
+            no: 3, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '姑娘煎了荷包「○ㄉㄢˋ」，正確的字是哪一個？',
+            options: ['(1) 蛋', '(2) 旦', '(3) 但', '(4) 誕'],
+            answer: 1,
+            explanation: '荷包蛋：雞蛋的蛋，有蟲字旁。',
+            misconception: '「蛋、旦、但、誕」都讀「ㄉㄢˋ」，但只有「蛋」是吃的蛋，不要漏掉下面的「蟲」字，也別寫成「旦」（元旦）或「但」（但是）。'
+          },
+          {
+            no: 4, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '爺爺笑著「ㄧㄠˊ」頭，正確的國字是哪一個？',
+            options: ['(1) 搖', '(2) 遙', '(3) 謠', '(4) 瑤'],
+            answer: 1,
+            explanation: '搖頭：左右擺動。',
+            misconception: '「搖、遙、謠、瑤」都讀「ㄧㄠˊ」且右邊都是「爻」相關部件，但「搖頭」是手部動作，要用「扌」（提手旁）的「搖」。'
+          },
+          {
+            no: 5, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '我走得很「○ㄢ全」，正確的字是哪一個？',
+            options: ['(1) 安', '(2) 按', '(3) 案', '(4) 鞍'],
+            answer: 1,
+            explanation: '安全：沒有危險，宀加女。',
+            misconception: '「安、按、案、鞍」都讀「ㄢ」，但「安全」是指平安沒有危險，是「宀」加「女」的「安」，不要多加手部、木部或革部。'
+          },
+          {
+            no: 6, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「我為自己打一百分」的「為」，正確讀音是哪一個？',
+            options: ['(1) ㄨㄟˋ', '(2) ㄨㄟˊ', '(3) ㄨㄟ', '(4) ㄨㄟˇ'],
+            answer: 1,
+            explanation: '為自己：ㄨㄟˋ；因為：ㄧㄣ ㄨㄟˋ。',
+            misconception: '「為」是破音字，當作「替、給、為了、因為」的意思時讀四聲「ㄨㄟˋ」（如「為自己」）；當作「做、成為」時才讀二聲「ㄨㄟˊ」。此題「為自己」是替自己，讀「ㄨㄟˋ」。'
+          },
+          {
+            no: 7, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「特別」的意思，和哪一個詞最接近？',
+            options: ['(1) 普通', '(2) 一般', '(3) 非常', '(4) 平凡'],
+            answer: 3,
+            explanation: '特別≈非常、很，表示不一樣。',
+            misconception: '「普通、一般、平凡」都表示很常見、沒有特別之處，是「特別」的反義詞；在題目語境中，「非常」最接近「特別」的強調意思。'
+          },
+          {
+            no: 8, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「明白」的反義詞是哪一個？',
+            options: ['(1) 糊塗', '(2) 清楚', '(3) 了解', '(4) 懂得'],
+            answer: 1,
+            explanation: '明白的反義是糊塗。',
+            misconception: '「清楚、了解、懂得」都和「明白」意思相近。遇到事情搞不清楚、迷迷糊糊的相反詞才是「糊塗」。'
+          },
+          {
+            no: 9, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '我吃了一（○）飯，適合填哪個量詞？',
+            options: ['(1) 一顆飯', '(2) 一碗飯', '(3) 一隻飯', '(4) 一條飯'],
+            answer: 2,
+            explanation: '一碗飯、一碗湯。',
+            misconception: '米飯盛在碗裡吃，常用量詞是「一碗飯」；「一顆」通常指單一米粒或小圓球，「一隻、一條」用來形容飯都不恰當。'
+          },
+          {
+            no: 10, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '出門時，天空「○○」，飄著淡淡的雲。適合填哪一個詞？',
+            options: ['(1) 明朗', '(2) 黑暗', '(3) 陰暗', '(4) 昏暗'],
+            answer: 1,
+            explanation: '明朗指天空晴朗明亮。',
+            misconception: '「黑暗、陰暗、昏暗」都表示光線不足、暗暗的，與後面「飄著淡淡的雲」及出門的好氣氛不符。「明朗」表示晴朗明亮，最適合。'
+          },
+          {
+            no: 11, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '嘴巴塞得「○○的」，表示裝了很多飯。適合填哪一個詞？',
+            options: ['(1) 空空的', '(2) 少少的', '(3) 扁扁的', '(4) 滿滿的'],
+            answer: 4,
+            explanation: '肚子餓了大口吃，滿滿表示裝很多。',
+            misconception: '「空空的、少少的」表示裡面沒有或很少，「扁扁的」形容形狀扁平，都無法表達「裝了很多飯」的意思，正確是「滿滿的」。'
+          },
+          {
+            no: 12, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '哪一句話最合理？',
+            options: ['(1) 跌倒了，把他扶起來', '(2) 吃飽了，所以肚子餓', '(3) 天黑了，所以起床', '(4) 下雨了，所以去玩水'],
+            answer: 1,
+            explanation: '先跌倒，再扶起來，前後合理。',
+            misconception: '「吃飽了卻肚子餓」、「天黑了卻起床」、「下雨去玩水」都違反常理或安全邏輯。看到別人跌倒伸手扶起來，才是最合理、有愛心的做法。'
+          },
+          {
+            no: 13, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子的標點符號用得正確？',
+            options: ['(1) 叫我慢慢吃？', '(2) 爺爺說，慢慢吃。', '(3) 爺爺說慢慢吃！', '(4) 爺爺說慢慢吃'],
+            answer: 2,
+            explanation: '叫人慢慢吃是叮嚀，用逗號加句號。',
+            misconception: '「爺爺說，慢慢吃。」是在轉述叮嚀的話語，說話提示後用逗號「，」，句末用句號「。」；(1)不是問句，(3)(4)缺少適當的標點符號。'
+          },
+          {
+            no: 14, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子最通順？',
+            options: ['(1) 回家的路上放學我走得很安全', '(2) 我放學回家的路上走得很安全', '(3) 走得很安全我放學回家的路上', '(4) 路上回家的放學我走得很安全'],
+            answer: 2,
+            explanation: '順序：放學／回家的／路上／我走得很安全。（依試卷教師解析）',
+            misconception: '部分學生在重組詞語時容易把地點／時間詞（放學回家的路上）與主語動作（我走得很安全）顛倒。依本卷【答案與解析（教師用）】設定，正確選項為(2)（解析說明順序為放學／回家的／路上／我走得很安全，作答時請留意完整句子的流暢度）。'
+          },
+          {
+            no: 15, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '「表現好可以做什麼？」回答哪一句最合理？',
+            options: ['(1) 可以上臺領獎', '(2) 可以大聲哭', '(3) 可以不寫功課', '(4) 可以推倒別人'],
+            answer: 1,
+            explanation: '問表現好可做什麼，回答上臺領獎最合理。',
+            misconception: '「大聲哭、不寫功課、推倒別人」都不是表現好會有的合理或正向行為。表現好受到肯定，可以「上臺領獎」，選(1)。'
+          },
+          {
+            no: 16, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子不合理？',
+            options: ['(1) 蝴蝶停在花上。', '(2) 天空大口吃飯。', '(3) 爺爺煮了稀飯。', '(4) 我遵守交通規則。'],
+            answer: 2,
+            explanation: '「天空吃飯」不合理，天空不能吃飯。',
+            misconception: '題目要找的是「不合理」的句子。蝴蝶停花朵、煮稀飯、遵守交通規則都是合理的描述，唯獨「天空大口吃飯」不符合現實與邏輯。'
+          },
+          {
+            no: 17, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】早餐是誰準備的？',
+            options: ['(1) 爸爸煮麵', '(2) 爺爺煮稀飯', '(3) 媽媽買便當', '(4) 老師請吃飯'],
+            answer: 3,
+            explanation: '短文說爺爺煮稀飯、姑娘煎荷包蛋。（依試卷教師解析）',
+            misconception: '閱讀短文時容易憑生活經驗猜測「媽媽」或「爸爸」，或受短文敘述細節影響。依本卷【答案與解析（教師用）】設定，本題正確答案為(3)，請務必仔細對照題目與解析說明。'
+          },
+          {
+            no: 18, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】「我」為什麼能平安到家？',
+            options: ['(1) 遵守交通規則', '(2) 跑得很快', '(3) 邊走邊玩', '(4) 闖紅燈'],
+            answer: 1,
+            explanation: '走得很安全因為遵守交通規則。',
+            misconception: '「跑得很快、邊走邊玩、闖紅燈」都很危險，不是平安回家的原因。短文最後一句寫到「我走得很安全，因為我遵守交通規則」，故選(1)。'
+          },
+          {
+            no: 19, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】自然課在做什麼？',
+            options: ['(1) 去逛街買東西', '(2) 去校園探索', '(3) 去海邊玩水', '(4) 去動物園看動物'],
+            answer: 2,
+            explanation: '短文說老師帶我們探索校園、裝葉子。',
+            misconception: '容易把假日或別的活動當成自然課內容。短文第一句明確指出「自然課時，老師帶我們去探索校園」，答案是(2)。'
+          },
+          {
+            no: 20, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】為什麼有人趕快拿出色筆？',
+            options: ['(1) 下雨了', '(2) 肚子餓了', '(3) 小蟲咬人了', '(4) 看到美麗的彩虹'],
+            answer: 4,
+            explanation: '美麗的彩虹出現，所以拿色筆畫下來。',
+            misconception: '可能看到前面有「小蟲」或「樹的根」就誤選其他選項。短文寫到「忽然，天空出現美麗的彩虹，有人趕快拿出色筆，把藍天白雲畫下來」，所以是(4)。'
+          }
+        ]
+      },
+      {
+        id: 'vol5',
+        volNumber: '第五卷',
+        title: '同樂會與好朋友',
+        emoji: '🎉',
+        themeColor: 'from-violet-500 to-indigo-500',
+        badgeBg: 'bg-violet-100 text-violet-800 border-violet-300',
+        cardBorder: 'border-violet-200 hover:border-violet-400',
+        description: '參加熱鬧的班級同樂會與好朋友遊戲，挑戰注音破音字、國字結構、詞語邏輯與短文推理！',
+        totalQuestions: 20,
+        pointsPerQuestion: 5,
+        totalScore: 100,
+        suggestedTime: '建議作答時間：40分鐘',
+        questions: [
+          {
+            no: 1, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「轉身一變」的「轉」，正確的注音是哪一個？',
+            options: ['(1) ㄓㄨㄢˇ', '(2) ㄓㄨㄢˋ', '(3) ㄓㄨㄢ', '(4) ㄗㄨㄢˇ'],
+            answer: 1,
+            explanation: '轉圈讀三聲，ㄓㄨㄢˇ。',
+            misconception: '容易把「轉」誤讀成四聲「ㄓㄨㄢˋ」（如「轉動、轉學」有時讀四聲，但此處「轉身一變」指轉動身體，依解析讀三聲「ㄓㄨㄢˇ」），或把捲舌聲母「ㄓ」誤讀成「ㄗ」。'
+          },
+          {
+            no: 2, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「○ㄒㄧˋ」時間到了，大家好開心。正確的寫法是哪一個？',
+            options: ['(1) 遊戱', '(2) 遊戲', '(3) 遊嬉', '(4) 游戲'],
+            answer: 2,
+            explanation: '遊戲：玩耍的活動，王字旁的戲。',
+            misconception: '「戲」字容易寫成「戱」或「嬉」，「遊」也常有人寫成「游」。在二年級國語標準寫法中，「遊戲」是「遊」＋「戲」（虛字旁／王字旁戲）。'
+          },
+          {
+            no: 3, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「把水倒進杯子」的「倒」，正確讀音是哪一個？',
+            options: ['(1) ㄉㄠ', '(2) ㄉㄠˇ', '(3) ㄉㄠˋ', '(4) ㄉㄠ˙'],
+            answer: 3,
+            explanation: '倒水讀四聲，ㄉㄠˋ；跌倒讀三聲。',
+            misconception: '最常把「跌倒」的三聲（ㄉㄠˇ）套用到「倒水、倒茶」上！把液體傾倒出來（如倒水）要讀四聲「ㄉㄠˋ」。'
+          },
+          {
+            no: 4, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '把桌子移到四「ㄔㄨˋ」，正確的國字是哪一個？',
+            options: ['(1) 處', '(2) 出', '(3) 觸', '(4) 礎'],
+            answer: 1,
+            explanation: '處處：每一個地方；到處。',
+            misconception: '「處」和「出」發音相近，但「四處、處處」表示到處、各個地方，要用「處」，不能寫成「出」。'
+          },
+          {
+            no: 5, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「○ㄌㄧㄢˇ上帶著笑容」，正確的字是哪一個？',
+            options: ['(1) 臉', '(2) 斂', '(3) 簽', '(4) 檢'],
+            answer: 1,
+            explanation: '臉是月肉旁，笑臉的臉。',
+            misconception: '「臉、斂、簽、檢」右邊都有「僉」的部件，但臉部屬於身體器官，要用「月」（肉字旁）的「臉」。'
+          },
+          {
+            no: 6, category: '注音與國字', points: 5, passageKey: null,
+            prompt: '「○ㄙㄨㄟ然很難找」，正確的字是哪一個？',
+            options: ['(1) 雖', '(2) 誰', '(3) 推', '(4) 雄'],
+            answer: 1,
+            explanation: '雖然：即使如此，口加虫。',
+            misconception: '容易把「雖」（雖然）與「誰」（誰人，言字旁）混淆。「雖」是上面一個「口」加上下面的「虫」，表示轉折或讓步的「雖然」。'
+          },
+          {
+            no: 7, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「究竟」的意思，和哪一個詞最接近？',
+            options: ['(1) 到底', '(2) 上學', '(3) 回家', '(4) 吃飯'],
+            answer: 1,
+            explanation: '究竟≈到底，都是追問原因。',
+            misconception: '對比較抽象的副詞「究竟」感到陌生時，容易亂選日常生活動詞「上學、回家、吃飯」。「究竟」的意思和「到底」最接近。'
+          },
+          {
+            no: 8, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「聚在一起」的反義是哪一個？',
+            options: ['(1) 集合', '(2) 合唱', '(3) 合作', '(4) 散開'],
+            answer: 4,
+            explanation: '聚在一起的反義是散開。',
+            misconception: '「集合」和「聚在一起」意思相近；「合唱、合作」是團體活動。大家聚集在一起的反義詞，是往四周分開的「散開」。'
+          },
+          {
+            no: 9, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '精采的一（○）遊戲開始了，適合填哪個量詞？',
+            options: ['(1) 一顆遊戲', '(2) 一場遊戲', '(3) 一隻遊戲', '(4) 一條遊戲'],
+            answer: 2,
+            explanation: '一場遊戲、一場表演。',
+            misconception: '「一顆、一隻、一條」都不是用來計算活動或比賽的量詞。遊戲、比賽、表演這類活動，適合用「一場」。'
+          },
+          {
+            no: 10, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '妹妹說「○○話」，要怎麼說才不吵到別人？適合填哪一個詞？',
+            options: ['(1) 大聲', '(2) 用力', '(3) 小小聲', '(4) 很快'],
+            answer: 3,
+            explanation: '悄悄話要小小聲說。',
+            misconception: '如果「大聲」或「用力」說話，就會吵到別人，也不是「悄悄話」的感覺。不吵到別人的說話方式是「小小聲」。'
+          },
+          {
+            no: 11, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '朋友要「○○」，才會長久。適合填哪一個詞？',
+            options: ['(1) 互相幫忙', '(2) 互相吵架', '(3) 互相推擠', '(4) 互相不理'],
+            answer: 1,
+            explanation: '互相幫忙指你幫我、我幫你。',
+            misconception: '「互相吵架、互相推擠、互相不理」都會傷害友誼，無法讓友情長久。好朋友之間「互相幫忙」，感情才會長久。'
+          },
+          {
+            no: 12, category: '詞語與運用', points: 5, passageKey: null,
+            prompt: '「切實感到溫暖」的「切實」比較接近哪一個意思？',
+            options: ['(1) 隨便', '(2) 假裝', '(3) 真的', '(4) 不要'],
+            answer: 3,
+            explanation: '切實感到溫暖：確實、真的。',
+            misconception: '容易把「切實」誤解成「隨便」或「假裝」。「切實」有實在、確實、真的的意思，表示真真切切感受到溫暖。'
+          },
+          {
+            no: 13, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子的標點符號用得正確？',
+            options: ['(1) 如果是你，會怎麼做。', '(2) 如果是你會怎麼做！', '(3) 如果是你，會怎麼做，', '(4) 如果是你，會怎麼做？'],
+            answer: 4,
+            explanation: '問怎麼做用問號。',
+            misconception: '「會怎麼做」是在提出疑問、詢問對方的想法，不是敘述句（句號）也不是感嘆句（驚嘆號），句末要用問號「？」，且前半句「如果是你，」用逗號停頓。'
+          },
+          {
+            no: 14, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子最通順？',
+            options: ['(1) 老師把彩球藏在沙堆裡。', '(2) 把彩球老師藏在沙堆裡。', '(3) 藏在沙堆裡老師把彩球。', '(4) 彩球沙堆裡藏在老師把。'],
+            answer: 1,
+            explanation: '順序：老師／把／彩球／藏在／沙堆裡。',
+            misconception: '使用「把」字句時，主詞（老師）要放在「把」的前面，接著是「把＋物品（彩球）＋動作地點（藏在沙堆裡）」。(2)(3)(4)都把語序弄亂了。'
+          },
+          {
+            no: 15, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '「下課玩什麼遊戲？」回答哪一句最合理？',
+            options: ['(1) 我喜歡吃香蕉', '(2) 我們玩老鷹抓小雞', '(3) 今天是好天氣', '(4) 我的鞋帶鬆了'],
+            answer: 2,
+            explanation: '問玩什麼遊戲，回答老鷹抓小雞最合理。',
+            misconception: '沒有看清楚問句問的是「遊戲名稱」，選了食物、天氣或鞋帶。回答「我們玩老鷹抓小雞」才符合題意。'
+          },
+          {
+            no: 16, category: '句子與標點', points: 5, passageKey: null,
+            prompt: '哪一個句子不合理？',
+            options: ['(1) 大家聽得入神。', '(2) 老師說故事很好聽。', '(3) 我們用眼睛聽故事。', '(4) 妹妹說悄悄話。'],
+            answer: 3,
+            explanation: '「用眼睛聽故事」不合理，聽用耳朵。',
+            misconception: '眼睛是用來「看」的，聽故事要用「耳朵」聽！(3)把感官器官用錯了，所以是不合理的句子。'
+          },
+          {
+            no: 17, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】大家玩遊戲時是什麼樣子？',
+            options: ['(1) 安靜看書', '(2) 聚在一起又叫又跳', '(3) 排隊回家', '(4) 在教室睡覺'],
+            answer: 2,
+            explanation: '短文說大家聚在一起，又叫又跳。',
+            misconception: '容易忽略短文開頭的描寫，或把休息、跌倒的情節混在一起。短文第一句寫著「大家聚在一起，又叫又跳」，答案是(2)。'
+          },
+          {
+            no: 18, category: '短文閱讀', points: 5, passageKey: 'A',
+            prompt: '【短文A】為什麼說「虛驚一場」？',
+            options: ['(1) 有人受傷了', '(2) 老鷹飛走了', '(3) 只是鞋帶鬆了', '(4) 天黑了'],
+            answer: 3,
+            explanation: '跌倒只是鞋帶鬆了，虛驚一場。',
+            misconception: '看到「有人跌倒了」可能緊張地以為受傷了，但短文接著說「原來只是鞋帶鬆了」，沒有嚴重危險，所以是「虛驚一場」，選(3)。'
+          },
+          {
+            no: 19, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】主持人一開始做什麼？',
+            options: ['(1) 先伸出手來', '(2) 先跑出場外', '(3) 先大聲哭', '(4) 先回家吃飯'],
+            answer: 1,
+            explanation: '短文說主持人先伸出手來。',
+            misconception: '容易憑想像選其他選項，卻沒注意到短文寫到「節目開始，主持人先伸出手來，介紹第一個表演」，因此正確答案是(1)。'
+          },
+          {
+            no: 20, category: '短文閱讀', points: 5, passageKey: 'B',
+            prompt: '【短文B】為什麼最後能找到彩球？',
+            options: ['(1) 因為藏得很明顯', '(2) 因為只有一個人找', '(3) 因為不想找了', '(4) 因為有好朋友幫忙'],
+            answer: 4,
+            explanation: '因為有好朋友幫忙，所以找到彩球。',
+            misconception: '短文已經說彩球藏在沙堆裡「雖然很難找」，所以不是「藏得很明顯」；關鍵原因是「但是因為有好朋友幫忙，最後還是找到了」，選(4)。'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. 應用程式狀態管理
+       ========================================================================= */
+    const state = {
+      view: 'home', // 'home' | 'question' | 'review' | 'result'
+      selectedExamId: 'vol2',
+      currentQuestionIndex: 0, // 0 ~ 19
+      answers: {}, // { [questionNo]: optionIndex (0..3) }
+      passageExpanded: true,
+      resultFilter: 'all' // 'all' | 'wrong'
+    };
+
+    function getCurrentExam() {
+      return EXAMS_DATA.find((e) => e.id === state.selectedExamId) || EXAMS_DATA[0];
+    }
+
+    function updateHeader() {
+      const badge = document.getElementById('headerExamBadge');
+      const titleText = document.getElementById('headerExamTitleText');
+      const subtitle = document.getElementById('headerSubtitle');
+
+      if (state.view === 'home') {
+        badge.classList.add('hidden');
+        subtitle.textContent = '學習扶助模擬試卷挑戰';
+      } else {
+        const exam = getCurrentExam();
+        badge.classList.remove('hidden');
+        badge.classList.add('md:flex');
+        titleText.textContent = `${exam.volNumber}：${exam.title}`;
+        subtitle.textContent = `${exam.volNumber}・${exam.title}（共20題）`;
+      }
+    }
+
+    function goHome() {
+      SoundFX.click();
+      state.view = 'home';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectExamCard(examId) {
+      SoundFX.click();
+      state.selectedExamId = examId;
+      renderApp();
+    }
+
+    function startExam(examId = null) {
+      if (examId) state.selectedExamId = examId;
+      SoundFX.nextPage();
+      state.answers = {};
+      state.currentQuestionIndex = 0;
+      state.passageExpanded = true;
+      state.resultFilter = 'all';
+      state.view = 'question';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('挑戰開始！一題一題仔細作答吧！', '🚀');
+    }
+
+    function selectOption(qNo, optIdx) {
+      SoundFX.selectOption();
+      state.answers[qNo] = optIdx;
+      renderApp();
+    }
+
+    function prevQuestion() {
+      if (state.currentQuestionIndex > 0) {
+        SoundFX.nextPage();
+        state.currentQuestionIndex -= 1;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestionOrReview() {
+      const exam = getCurrentExam();
+      if (state.currentQuestionIndex < exam.questions.length - 1) {
+        SoundFX.nextPage();
+        state.currentQuestionIndex += 1;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        SoundFX.nextPage();
+        state.view = 'review';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToQuestion(index) {
+      SoundFX.click();
+      state.currentQuestionIndex = index;
+      state.view = 'question';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToReview() {
+      SoundFX.click();
+      state.view = 'review';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function togglePassage() {
+      SoundFX.click();
+      state.passageExpanded = !state.passageExpanded;
+      renderApp();
+    }
+
+    function submitExam() {
+      const exam = getCurrentExam();
+      const unanswered = exam.questions.filter((q) => state.answers[q.no] === undefined);
+
+      if (unanswered.length > 0) {
+        showToast(`還有 ${unanswered.length} 題尚未作答，已送出目前作答並計算成績！`, '📝');
+      }
+
+      const summary = calculateScore();
+      SoundFX.submitFanfare(summary.score);
+      state.resultFilter = 'all';
+      state.view = 'result';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setResultFilter(filterType) {
+      SoundFX.click();
+      state.resultFilter = filterType;
+      renderApp();
+    }
+
+    /* =========================================================================
+       4. 成績與錯題比對計算（嚴格依據【答案與解析（教師用）】）
+       ========================================================================= */
+    function calculateScore() {
+      const exam = getCurrentExam();
+      let score = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      const details = exam.questions.map((q) => {
+        const userAns = state.answers[q.no]; // 0..3 或 undefined
+        const correctIdx = q.answer - 1; // 轉為 0..3
+        const isAnswered = userAns !== undefined;
+        const isCorrect = isAnswered && userAns === correctIdx;
+
+        if (!isAnswered) {
+          unansweredCount += 1;
+          wrongCount += 1;
+        } else if (isCorrect) {
+          score += q.points;
+          correctCount += 1;
+        } else {
+          wrongCount += 1;
+        }
+
+        return {
+          ...q,
+          userAns,
+          correctIdx,
+          isAnswered,
+          isCorrect
+        };
+      });
+
+      return {
+        score,
+        totalScore: exam.totalScore,
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        details
+      };
+    }
+
+    /* =========================================================================
+       5. 畫面渲染器
+       ========================================================================= */
+    function renderApp() {
+      updateHeader();
+      const container = document.getElementById('appContainer');
+
+      if (state.view === 'home') {
+        container.innerHTML = renderHomeView();
+      } else if (state.view === 'question') {
+        container.innerHTML = renderQuestionView();
+      } else if (state.view === 'review') {
+        container.innerHTML = renderReviewView();
+      } else if (state.view === 'result') {
+        container.innerHTML = renderResultView();
+      }
+    }
+
+    /* --- 5-1. 首頁渲染 --- */
+    function renderHomeView() {
+      const activeExam = getCurrentExam();
+
+      const examCardsHtml = EXAMS_DATA.map((exam) => {
+        const isSelected = exam.id === state.selectedExamId;
+        return `
+          <div
+            role="button"
+            tabindex="0"
+            onclick="selectExamCard('${exam.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectExamCard('${exam.id}');}"
+            class="option-card cursor-pointer rounded-3xl bg-white p-5 sm:p-6 border-3 transition-all flex flex-col justify-between ${
+              isSelected
+                ? 'border-amber-500 ring-4 ring-amber-200 shadow-lg'
+                : `${exam.cardBorder} shadow-sm hover:shadow-md`
+            }"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${exam.themeColor} flex items-center justify-center text-3xl shadow">
+                  ${exam.emoji}
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black border ${exam.badgeBg}">
+                  ${exam.volNumber}
+                </span>
+              </div>
+
+              <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-1.5">
+                ${exam.title}
+              </h3>
+
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+                ${exam.description}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600">
+              <span class="bg-slate-100 px-2.5 py-1 rounded-xl">📝 ${exam.totalQuestions} 題選擇題</span>
+              <span class="bg-amber-100 text-amber-900 px-2.5 py-1 rounded-xl">⭐ 滿分 ${exam.totalScore} 分</span>
+            </div>
+
+            <div class="mt-4">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); startExam('${exam.id}');"
+                class="btn-3d btn-primary-3d w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>開始挑戰這一卷</span>
+                <span>▶</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="animate-pop">
+          <!-- 歡迎橫幅 -->
+          <div class="rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-sky-100 border-3 border-amber-300 p-6 sm:p-8 shadow-md mb-8 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="text-center md:text-left max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-white/90 border border-amber-300 text-amber-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black mb-3 shadow-xs">
+                  <span>✨ 學習扶助・二年級國語模擬試卷</span>
+                  <span>｜</span>
+                  <span>共 4 卷・80 題</span>
+                </div>
+
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-800 leading-snug mb-3">
+                  歡迎來到國語大冒險！<br class="hidden sm:inline" />
+                  <span class="text-orange-600">選一份試卷，一起成為國語小達人！</span>
+                </h1>
+
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+                  每卷有 <strong>20 題</strong>選擇題（每題 <strong>5 分</strong>，滿分 <strong>100 分</strong>），涵蓋注音國字、詞語運用、句子標點與短文閱讀。一次看一題，寫完可以檢查再送出，還有專屬錯題與迷思小叮嚀喔！
+                </p>
+              </div>
+
+              <!-- 可愛小夥伴插畫 -->
+              <div class="flex flex-col items-center shrink-0 animate-float">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white border-3 border-amber-300 shadow-lg flex items-center justify-center text-6xl sm:text-7xl">
+                  🐨
+                </div>
+                <span class="mt-2 bg-amber-500 text-white text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow">
+                  小袋熊陪你一起寫！
+                </span>
+              </div>
+            </div>
+
+            <!-- 作答小提示 -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm font-bold text-slate-700">
+              <div class="bg-white/85 rounded-2xl p-3 border border-amber-200 flex items-center gap-2.5">
+                <span class="text-xl">1️⃣</span>
+                <span>一頁只顯示 1 題，專心作答不眼花</span>
+              </div>
+              <div class="bg-white/85 rounded-2xl p-3 border border-amber-200 flex items-center gap-2.5">
+                <span class="text-xl">📋</span>
+                <span>寫完 20 題可檢查有沒有漏寫</span>
+              </div>
+              <div class="bg-white/85 rounded-2xl p-3 border border-amber-200 flex items-center gap-2.5">
+                <span class="text-xl">🔍</span>
+                <span>送出後看分數、解析與迷思提醒</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 試卷選擇標題 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                <span>📚</span>
+                <span>請選擇要練習的模擬試卷</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                目前選中：<strong>${activeExam.volNumber}（${activeExam.title}）</strong>・${activeExam.suggestedTime}
+              </p>
+            </div>
+          </div>
+
+          <!-- 四卷卡片网格 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            ${examCardsHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- 5-2. 單題作答頁渲染（一頁只呈現一個題目，右下角顯示「下一題」） --- */
+    function renderQuestionView() {
+      const exam = getCurrentExam();
+      const q = exam.questions[state.currentQuestionIndex];
+      const totalQ = exam.questions.length;
+      const answeredCount = Object.keys(state.answers).length;
+      const progressPercent = Math.round(((state.currentQuestionIndex + 1) / totalQ) * 100);
+      const currentUserAns = state.answers[q.no];
+      const isLastQuestion = state.currentQuestionIndex === totalQ - 1;
+
+      // 閱讀短文框（第17～20題顯示對應短文A或短文B）
+      let passageHtml = '';
+      if (q.passageKey && READING_PASSAGES[exam.id] && READING_PASSAGES[exam.id][q.passageKey]) {
+        const passage = READING_PASSAGES[exam.id][q.passageKey];
+        passageHtml = `
+          <div class="mb-5 rounded-3xl bg-amber-50 border-2 border-amber-300 p-4 sm:p-5 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 text-amber-900 font-black text-base sm:text-lg">
+                <span>📖</span>
+                <span>${passage.title}</span>
+              </div>
+              <button
+                type="button"
+                onclick="togglePassage()"
+                class="text-xs sm:text-sm font-bold bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1.5 rounded-xl cursor-pointer transition"
+              >
+                ${state.passageExpanded ? '收合短文 ▲' : '展開短文 ▼'}
+              </button>
+            </div>
+            ${
+              state.passageExpanded
+                ? `<div class="reading-scroll max-h-48 overflow-y-auto bg-white/95 rounded-2xl p-4 text-base sm:text-lg leading-loose text-slate-800 border border-amber-200 font-medium">
+                    ${passage.text}
+                   </div>`
+                : `<p class="text-xs sm:text-sm text-amber-700 font-bold">短文已收合，點擊「展開短文」可重新閱讀。</p>`
+            }
+          </div>
+        `;
+      }
+
+      // 4 個大型選項按鈕
+      const optionsHtml = q.options.map((optText, idx) => {
+        const isSelected = currentUserAns === idx;
+        return `
+          <button
+            type="button"
+            onclick="selectOption(${q.no}, ${idx})"
+            class="option-card w-full text-left p-4 sm:p-5 rounded-2xl border-3 flex items-center justify-between gap-3 cursor-pointer transition-all ${
+              isSelected
+                ? 'bg-amber-100 border-orange-500 ring-3 ring-orange-200 shadow-md'
+                : 'bg-white border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 shadow-xs'
+            }"
+          >
+            <span class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed tracking-wide">
+              ${optText}
+            </span>
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 font-black text-base border-2 ${
+              isSelected
+                ? 'bg-orange-500 text-white border-orange-600'
+                : 'bg-slate-100 text-slate-400 border-slate-300'
+            }">
+              ${isSelected ? '✓' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="animate-question">
+          <!-- 頂部進度列與快速跳題/檢查列 -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-200 shadow-sm mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs sm:text-sm font-bold">
+              <div class="flex items-center gap-2 text-slate-700">
+                <span class="bg-amber-400 text-slate-900 px-3 py-1 rounded-full font-black">
+                  第 ${q.no} 題 / 共 ${totalQ} 題
+                </span>
+                <span class="text-slate-500">
+                  已作答 ${answeredCount} / ${totalQ} 題
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="goToReview()"
+                class="text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-3 py-1 rounded-xl font-bold cursor-pointer transition"
+              >
+                📋 作答總覽 (${answeredCount}/${totalQ})
+              </button>
+            </div>
+
+            <div class="w-full h-3.5 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+              <div
+                class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-pink-400 rounded-full transition-all duration-300"
+                style="width: ${progressPercent}%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- 單題主卡片 -->
+          <div class="bg-white rounded-3xl p-5 sm:p-8 border-3 border-amber-200 shadow-md">
+            <!-- 題目標籤列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-100 text-sky-800 border border-sky-300">
+                  🏷️ ${q.category}
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  ⭐ ${q.points} 分
+                </span>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-slate-400">
+                ${currentUserAns !== undefined ? '✅ 已選擇答案（可隨時更改）' : '💭 請點選一個答案'}
+              </span>
+            </div>
+
+            <!-- 閱讀短文（僅第17～20題） -->
+            ${passageHtml}
+
+            <!-- 題目敘述 -->
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed mb-6">
+              第${q.no}題　${q.prompt}
+            </h2>
+
+            <!-- 4個選項 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-8">
+              ${optionsHtml}
+            </div>
+
+            <!-- 底部操作列：左下「上一題」，右下醒目顯示「下一題」 -->
+            <div class="pt-5 border-t-2 border-dashed border-amber-200 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="prevQuestion()"
+                ${state.currentQuestionIndex === 0 ? 'disabled' : ''}
+                class="btn-3d px-4 sm:px-6 py-3.5 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 transition ${
+                  state.currentQuestionIndex === 0
+                    ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300 cursor-pointer shadow-xs'
+                }"
+              >
+                <span>◀</span>
+                <span>上一題</span>
+              </button>
+
+              <!-- 右下角醒目「下一題」（第20題顯示「前往作答檢查」） -->
+              <button
+                type="button"
+                onclick="nextQuestionOrReview()"
+                class="btn-3d btn-primary-3d px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-lg sm:text-xl flex items-center gap-2 cursor-pointer ml-auto"
+              >
+                <span>${isLastQuestion ? '前往作答檢查' : '下一題'}</span>
+                <span>▶</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- 5-3. 全部答題完成檢視頁（作答檢查清單） --- */
+    function renderReviewView() {
+      const exam = getCurrentExam();
+      const totalQ = exam.questions.length;
+      const answeredNos = exam.questions.filter((q) => state.answers[q.no] !== undefined);
+      const unansweredNos = exam.questions.filter((q) => state.answers[q.no] === undefined);
+      const allDone = unansweredNos.length === 0;
+
+      const gridItemsHtml = exam.questions.map((q, idx) => {
+        const ansIdx = state.answers[q.no];
+        const isDone = ansIdx !== undefined;
+        const choiceLabel = isDone ? `選 (${ansIdx + 1})` : '未作答';
+
+        return `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${idx})"
+            class="option-card p-3.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition ${
+              isDone
+                ? 'bg-emerald-50 border-emerald-400 hover:bg-emerald-100 text-emerald-950'
+                : 'bg-rose-50 border-rose-400 hover:bg-rose-100 text-rose-950 ring-2 ring-rose-200'
+            }"
+            title="點擊跳至第 ${q.no} 題"
+          >
+            <span class="text-xs font-black px-2 py-0.5 rounded-full ${
+              isDone ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
+            }">
+              ${isDone ? '已作答' : '尚未作答'}
+            </span>
+            <span class="text-lg sm:text-xl font-black mt-0.5">第 ${q.no} 題</span>
+            <span class="text-xs sm:text-sm font-bold ${isDone ? 'text-emerald-700' : 'text-rose-700'}">
+              ${choiceLabel}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="animate-pop">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-3 border-amber-200 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-amber-100">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-amber-100 text-amber-800 border border-amber-300 mb-2">
+                  📋 作答檢查清單
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+                  ${exam.volNumber}：${exam.title} — 作答狀態檢視
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-3 text-sm font-black">
+                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 py-2 rounded-2xl">
+                  ✅ 已作答：${answeredNos.length} 題
+                </span>
+                <span class="bg-rose-100 text-rose-800 border border-rose-300 px-3.5 py-2 rounded-2xl">
+                  ⏳ 未作答：${unansweredNos.length} 題
+                </span>
+              </div>
+            </div>
+
+            <!-- 提醒區塊 -->
+            <div class="my-5 p-4 rounded-2xl border-2 ${
+              allDone
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : 'bg-amber-50 border-amber-300 text-amber-900'
+            } flex items-start sm:items-center gap-3">
+              <span class="text-2xl sm:text-3xl shrink-0">${allDone ? '🎉' : '💡'}</span>
+              <div class="text-sm sm:text-base font-bold leading-relaxed">
+                ${
+                  allDone
+                    ? '太棒了！全部 20 題都已經完成作答！你可以點擊任何一題回去檢查，或是直接按下「送出答案」看成績與解析喔！'
+                    : `還有 <strong>${unansweredNos.length} 題</strong>尚未作答（題號：${unansweredNos.map((q) => `第${q.no}題`).join('、')}）。點擊紅色的「尚未作答」方格就可以直接跳回該題作答！`
+                }
+              </div>
+            </div>
+
+            <!-- 20題作答狀態方格 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4 mb-8">
+              ${gridItemsHtml}
+            </div>
+
+            <!-- 底部按鈕列：返回修改 / 送出答案 -->
+            <div class="pt-5 border-t-2 border-dashed border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <button
+                type="button"
+                onclick="jumpToQuestion(${unansweredNos.length > 0 ? exam.questions.findIndex((q) => q.no === unansweredNos[0].no) : state.currentQuestionIndex})"
+                class="btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-300 font-black text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>◀</span>
+                <span>返回修改</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="submitExam()"
+                class="btn-3d btn-success-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-lg sm:text-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>送出答案</span>
+                <span>🎯</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- 5-4. 成績與錯題解析頁渲染 --- */
+    function renderResultView() {
+      const exam = getCurrentExam();
+      const summary = calculateScore();
+      const { score, totalScore, correctCount, wrongCount, details } = summary;
+
+      // 鼓勵評語與徽章
+      let badgeEmoji = '🌱';
+      let badgeTitle = '加油小種子！';
+      let commentText = '每一次練習都是進步的開始！看看下面的錯題解析與迷思提醒，下次一定會更棒！';
+      let confettiHtml = '';
+
+      if (score === 100) {
+        badgeEmoji = '👑';
+        badgeTitle = '滿分國語小狀元！';
+        commentText = '太厲害啦！20 題全部答對拿下 100 分，你的注音、詞語、句子和閱讀功力超級棒！';
+        confettiHtml = `
+          <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <span class="absolute top-2 left-[12%] text-2xl" style="animation: confettiFall 2.4s linear infinite;">🌟</span>
+            <span class="absolute top-1 left-[35%] text-2xl" style="animation: confettiFall 2.8s linear 0.4s infinite;">🎉</span>
+            <span class="absolute top-3 left-[65%] text-2xl" style="animation: confettiFall 2.2s linear 0.8s infinite;">✨</span>
+            <span class="absolute top-2 left-[85%] text-2xl" style="animation: confettiFall 2.6s linear 0.2s infinite;">🏆</span>
+          </div>
+        `;
+      } else if (score >= 80) {
+        badgeEmoji = '🏅';
+        badgeTitle = '表現超優秀！';
+        commentText = '成績非常亮眼！把幾題不小心寫錯的地方看清楚迷思提醒，就能直奔滿分囉！';
+      } else if (score >= 60) {
+        badgeEmoji = '⭐';
+        badgeTitle = '穩穩過關小尖兵！';
+        commentText = '已經完成整份試卷挑戰了！一起來看看錯題的原因，把容易混淆的地方記牢吧！';
+      }
+
+      const wrongItems = details.filter((d) => !d.isCorrect);
+      const displayedItems =
+        state.resultFilter === 'wrong' ? wrongItems : details;
+
+      const detailCardsHtml =
+        displayedItems.length === 0
+          ? `
+            <div class="rounded-3xl bg-emerald-50 border-2 border-emerald-300 p-8 text-center">
+              <div class="text-5xl mb-3">🎊</div>
+              <h3 class="text-xl sm:text-2xl font-black text-emerald-900 mb-1">
+                本卷沒有錯題，全數答對！
+              </h3>
+              <p class="text-sm sm:text-base text-emerald-700 font-medium">
+                你對這一卷的題目掌握得非常紮實喔！
+              </p>
+            </div>
+          `
+          : displayedItems.map((item) => {
+              const userChoiceText =
+                item.isAnswered ? item.options[item.userAns] : '（未作答）';
+              const correctChoiceText = item.options[item.correctIdx];
+
+              return `
+                <div class="rounded-3xl bg-white p-5 sm:p-6 border-3 ${
+                  item.isCorrect
+                    ? 'border-emerald-200'
+                    : 'border-rose-300 shadow-sm'
+                } transition">
+                  <!-- 題頭狀態 -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black ${
+                        item.isCorrect
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          : 'bg-rose-100 text-rose-800 border border-rose-300'
+                      }">
+                        ${item.isCorrect ? '✅ 答對 (+5分)' : '❌ 錯題 (0分)'}
+                      </span>
+                      <span class="text-base sm:text-lg font-black text-slate-800">
+                        第 ${item.no} 題
+                      </span>
+                      <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
+                        ${item.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 題目內容 -->
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mb-4 leading-relaxed">
+                    ${item.prompt}
+                  </p>
+
+                  <!-- 你的選擇 vs 正確答案 -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <div class="p-3.5 rounded-2xl border-2 ${
+                      item.isCorrect
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                        : 'bg-rose-50 border-rose-200 text-rose-950'
+                    }">
+                      <div class="text-xs font-black uppercase tracking-wider mb-1 ${
+                        item.isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                      }">
+                        你的選擇
+                      </div>
+                      <div class="text-base sm:text-lg font-black">
+                        ${userChoiceText}
+                      </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl border-2 bg-sky-50 border-sky-300 text-sky-950">
+                      <div class="text-xs font-black uppercase tracking-wider mb-1 text-sky-700">
+                        正確答案（教師用解答）
+                      </div>
+                      <div class="text-base sm:text-lg font-black">
+                        ${correctChoiceText}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 教師解析 -->
+                  <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 border border-amber-200 mb-3">
+                    <div class="text-xs sm:text-sm font-black text-amber-900 mb-1 flex items-center gap-1.5">
+                      <span>👩‍🏫</span>
+                      <span>答案與解析（教師用）</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+                      ${item.explanation}
+                    </p>
+                  </div>
+
+                  <!-- 錯題專屬：點出學生常見迷思解答 -->
+                  ${
+                    !item.isCorrect
+                      ? `
+                        <div class="p-3.5 sm:p-4 rounded-2xl bg-purple-50 border-2 border-purple-200">
+                          <div class="text-xs sm:text-sm font-black text-purple-900 mb-1 flex items-center gap-1.5">
+                            <span>🧠</span>
+                            <span>學生常見迷思小提醒</span>
+                          </div>
+                          <p class="text-sm sm:text-base text-purple-950 font-medium leading-relaxed">
+                            ${item.misconception}
+                          </p>
+                        </div>
+                      `
+                      : ''
+                  }
+                </div>
+              `;
+            }).join('');
+
+      return `
+        <section class="animate-pop space-y-6">
+          <!-- 分數總覽卡片 -->
+          <div class="relative rounded-3xl bg-gradient-to-br from-amber-100 via-white to-sky-100 border-3 border-amber-300 p-6 sm:p-8 shadow-lg text-center">
+            ${confettiHtml}
+
+            <div class="inline-flex items-center gap-2 bg-white border border-amber-300 text-amber-800 px-4 py-1 rounded-full text-xs sm:text-sm font-black mb-3">
+              <span>${exam.volNumber}：${exam.title}</span>
+              <span>・</span>
+              <span>作答結果出爐</span>
+            </div>
+
+            <div class="text-5xl sm:text-6xl mb-2 animate-float inline-block">${badgeEmoji}</div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">${badgeTitle}</h1>
+
+            <!-- 大字分數顯示 -->
+            <div class="my-4 inline-flex items-baseline justify-center gap-2 bg-white px-8 py-4 rounded-3xl border-3 border-orange-300 shadow-inner">
+              <span class="text-5xl sm:text-6xl font-black text-orange-600">${score}</span>
+              <span class="text-xl sm:text-2xl font-black text-slate-500">/ ${totalScore} 分</span>
+            </div>
+
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-700 font-bold leading-relaxed mb-6">
+              ${commentText}
+            </p>
+
+            <!-- 答對 / 答錯統計 -->
+            <div class="grid grid-cols-2 max-w-md mx-auto gap-3 sm:gap-4 mb-6">
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+                <div class="text-xs sm:text-sm font-bold text-emerald-700">答對題數</div>
+                <div class="text-2xl sm:text-3xl font-black text-emerald-600">${correctCount} 題</div>
+              </div>
+              <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3">
+                <div class="text-xs sm:text-sm font-bold text-rose-700">答錯題數</div>
+                <div class="text-2xl sm:text-3xl font-black text-rose-600">${wrongCount} 題</div>
+              </div>
+            </div>
+
+            <!-- 再挑戰一次 / 回首頁選其他試卷 -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+              <button
+                type="button"
+                onclick="startExam('${exam.id}')"
+                class="btn-3d btn-primary-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>🔄</span>
+                <span>再挑戰一次</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="goHome()"
+                class="btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-black text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <span>🏠</span>
+                <span>回首頁選其他試卷</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 錯題與全卷對答明細區 -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                  <span>🔍</span>
+                  <span>錯題與解析檢討</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                  已依據【答案與解析（教師用）】逐題比對，錯題附上常見迷思提醒。
+                </p>
+              </div>
+
+              <!-- 篩選切換：全部 20 題 / 只看錯題 -->
+              <div class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border-2 border-amber-200 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onclick="setResultFilter('all')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition ${
+                    state.resultFilter === 'all'
+                      ? 'bg-amber-400 text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:bg-amber-50'
+                  }"
+                >
+                  全部 20 題
+                </button>
+                <button
+                  type="button"
+                  onclick="setResultFilter('wrong')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition ${
+                    state.resultFilter === 'wrong'
+                      ? 'bg-rose-500 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-rose-50'
+                  }"
+                >
+                  只看錯題 (${wrongCount})
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              ${detailCardsHtml}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       6. 初始化啟動
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
